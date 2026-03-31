@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本史：応仁の乱と一揆テスト</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Noto+Sans+JP:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #2d1b10;
+            background-image: radial-gradient(#4a2c1a 1px, transparent 1px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+        }
+
+        .japanese-style {
+            font-family: 'Kiwi Maru', serif;
+        }
+
+        .main-card {
+            background: #fffaf0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 4px solid #8b4513;
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+            border-left: 6px solid #d2b48c;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.02);
+            border-left-color: #8b4513;
+            background-color: #f5f5dc;
+        }
+
+        .correct { background-color: #d1fae5 !important; border-left-color: #10b981 !important; }
+        .wrong { background-color: #fee2e2 !important; border-left-color: #ef4444 !important; }
+
+        @keyframes fire {
+            0%, 100% { opacity: 0.8; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-5px); }
+        }
+        .fire-icon { color: #e63946; animation: fire 1.5s infinite; }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center">
+
+    <div id="app" class="w-full max-w-2xl main-card rounded-lg p-6 md:p-10 relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 right-0 p-4">
+            <i class="fa-solid fa-fire fire-icon text-4xl opacity-20"></i>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center py-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-red-900 mb-6 japanese-style">
+                応仁の乱と一揆の時代<br><span class="text-xl">— 下剋上の幕開け —</span>
+            </h1>
+            <p class="text-slate-700 mb-8 leading-relaxed">
+                足利義教の暗殺から、応仁の乱、<br>
+                そして各地で起きた「国一揆」「一向一揆」まで。<br>
+                資料プリントの内容を完璧にマスターしよう！
+            </p>
+            <button onclick="quiz.start()" class="bg-red-800 hover:bg-red-900 text-white font-bold py-4 px-12 rounded shadow-lg transition-transform active:scale-95 text-lg">
+                テスト開始
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6 border-b-2 border-red-200 pb-2">
+                <span class="text-red-900 font-bold">第 <span id="q-idx">1</span> 問 / 10</span>
+                <span id="score-badge" class="bg-red-100 text-red-800 px-3 py-1 rounded text-sm font-bold">正解数: 0</span>
+            </div>
+
+            <div class="mb-8">
+                <p id="question-text" class="text-xl font-bold text-slate-800 leading-relaxed mb-6"></p>
+                <div id="options" class="space-y-4"></div>
+            </div>
+
+            <div id="feedback" class="hidden p-4 rounded mb-4 text-center font-bold"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-8">
+            <h2 class="text-2xl font-bold text-red-900 mb-4 japanese-style">最終結果</h2>
+            <div class="text-6xl font-bold text-red-600 mb-6" id="final-score">0 / 10</div>
+            <p id="comment" class="text-lg text-slate-700 mb-8 font-bold"></p>
+            <button onclick="location.reload()" class="bg-slate-800 text-white py-3 px-8 rounded hover:bg-slate-900 transition-colors">
+                もう一度挑戦
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "1441年に赤松満祐が6代将軍足利義教を殺害した事件は？", o: ["嘉吉の変", "正長の変", "享徳の乱", "永享の乱"], a: 0 },
+            { q: "応仁の乱の東軍総大将で、管領を務めていた人物は？", o: ["山名持豊", "細川勝元", "日野富子", "足利義視"], a: 1 },
+            { q: "応仁の乱で、足利義政の後継として日野富子が推した実子は？", o: ["足利義視", "足利義尚", "足利成氏", "足利政知"], a: 1 },
+            { q: "1485年、南山城で国人らが会合を開き、畠山氏を撤退させて自治を行ったのは？", o: ["加賀の一向一揆", "山城の国一揆", "正長の土一揆", "嘉吉の土一揆"], a: 1 },
+            { q: "1488年、浄土真宗の門徒が守護の富樫政親を倒した一揆は？", o: ["山城の国一揆", "加賀の一向一揆", "近江の一揆", "享徳の乱"], a: 1 },
+            { q: "足利成氏が関東管領の上杉憲忠を殺害したことから始まった、関東の長い動乱は？", o: ["永享の乱", "結城合戦", "享徳の乱", "嘉吉の変"], a: 2 },
+            { q: "足利成氏が古河を拠点としたのに対し、幕府側が伊豆に派遣した公方の称号は？", o: ["堀越公方", "鎌倉公方", "篠窪公方", "伊豆公方"], a: 0 },
+            { q: "1428年、近江の馬借らが徳政を求めて蜂起した最初の大規模な土一揆は？", o: ["嘉吉の土一揆", "正長の土一揆", "寛正の土一揆", "文正の土一揆"], a: 1 },
+            { q: "実力のある下の者が上の者をしのぎ、倒すという戦国時代の風潮を何という？", o: ["下剋上", "両統迭立", "院政", "冊封体制"], a: 0 },
+            { q: "「今日山城国人、平等院に会合す」と記録を残した大乗院門跡の僧侶は？", o: ["蓮如", "尋尊", "慈円", "玄奘"], a: 1 }
+        ];
+
+        // Sound System
+        const audio = {
+            ctx: null,
+            init() { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+            play(freq, type, dur) {
+                if(!this.ctx) this.init();
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = type; o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                g.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
+                o.connect(g); g.connect(this.ctx.destination);
+                o.start(); o.stop(this.ctx.currentTime + dur);
+            },
+            correct() { this.play(523, 'sine', 0.5); setTimeout(()=>this.play(659, 'sine', 0.5), 100); },
+            wrong() { this.play(150, 'square', 0.4); }
+        };
+
+        const quiz = {
+            idx: 0,
+            score: 0,
+            locked: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.locked = false;
+                const data = quizData[this.idx];
+                document.getElementById('q-idx').innerText = this.idx + 1;
+                document.getElementById('question-text').innerText = data.q;
+                document.getElementById('feedback').classList.add('hidden');
+                
+                const container = document.getElementById('options');
+                container.innerHTML = '';
+                data.o.forEach((txt, i) => {
+                    const b = document.createElement('button');
+                    b.className = "option-btn w-full text-left p-4 bg-white text-slate-800 font-bold rounded shadow-sm flex items-center";
+                    b.innerHTML = `<span class="bg-red-800 text-white w-6 h-6 rounded-full flex items-center justify-center mr-3 text-xs">${i+1}</span> ${txt}`;
+                    b.onclick = () => this.check(i, b);
+                    container.appendChild(b);
+                });
+            },
+
+            check(choice, btn) {
+                if (this.locked) return;
+                this.locked = true;
+
+                const correct = quizData[this.idx].a;
+                const fb = document.getElementById('feedback');
+                fb.classList.remove('hidden');
+
+                if (choice === correct) {
+                    this.score++;
+                    audio.correct();
+                    btn.classList.add('correct');
+                    fb.innerText = "【正解】";
+                    fb.className = "p-4 rounded mb-4 text-center font-bold text-green-700 bg-green-50 border border-green-200";
+                    document.getElementById('score-badge').innerText = `正解数: ${this.score}`;
+                } else {
+                    audio.wrong();
+                    btn.classList.add('wrong');
+                    fb.innerText = `【不正解】 正解は: ${quizData[this.idx].o[correct]}`;
+                    fb.className = "p-4 rounded mb-4 text-center font-bold text-red-700 bg-red-50 border border-red-200";
+                }
+
+                setTimeout(() => {
+                    this.idx++;
+                    if (this.idx < quizData.length) this.render();
+                    else this.finish();
+                }, 1500);
+            },
+
+            finish() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `${this.score} / ${quizData.length}`;
+                
+                let comment = "";
+                if (this.score === 10) comment = "完璧！ あなたが戦国時代を制する覇者です！";
+                else if (this.score >= 7) comment = "素晴らしい！ 応仁の乱の複雑な関係をよく理解しています。";
+                else if (this.score >= 4) comment = "あともう少し。資料の「将軍継嗣の図」を再確認しましょう。";
+                else comment = "まずは嘉吉の変から応仁の乱への流れを整理しましょう。";
+                
+                document.getElementById('comment').innerText = comment;
+            }
+        };
+    </script>
+</body>
+</html>
